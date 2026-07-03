@@ -1,5 +1,5 @@
 import axios, { Axios } from "axios";
-import cheerio from "cheerio";
+import { load } from "cheerio";
 import type { AnimeDetails, Anime, Genre, AnimeVideo, ListAnime } from "../utils/types";
 import decryptor from "./decryptor.js";
 
@@ -9,7 +9,7 @@ export const recentRelease = async (page: number = 1): Promise<ListAnime> => {
   let list: Anime[] = [];
   try {
     const base = await axios.get(`${BASEURL}/page/${page}`);
-    const $ = cheerio.load(base.data);
+    const $ = load(base.data);
     if (!$(".postbody").html()) {
       throw new Error("Page not found");
     }
@@ -53,7 +53,7 @@ export const search = async (query: string, page: number = 1): Promise<ListAnime
   let list: Anime[] = [];
   try {
     const base = await axios.get(`${BASEURL}/anime/page/${page}/?title=${query}&order=update`);
-    const $ = cheerio.load(base.data);
+    const $ = load(base.data);
     if (!$(".postbody").html()) {
       throw new Error("Page not found");
     }
@@ -92,7 +92,7 @@ export const popular = async (page: number = 1): Promise<ListAnime> => {
   let list: Anime[] = [];
   try {
     const base = await axios.get(`${BASEURL}/popular-anime/page/${page}`);
-    const $ = cheerio.load(base.data);
+    const $ = load(base.data);
     if (!$(".postbody").html()) {
       throw new Error("Page not found");
     }
@@ -128,7 +128,7 @@ export const genreList = async (page: number = 1): Promise<Genre[]> => {
   let list: Genre[] = [];
   try {
     const base = await axios.get(`${BASEURL}/genres`);
-    const $ = cheerio.load(base.data);
+    const $ = load(base.data);
     if (!$(".postbody").html()) {
       throw new Error("Page not found");
     }
@@ -152,7 +152,7 @@ export const genre = async (genre: string, page: number = 1): Promise<ListAnime>
   let list: Anime[] = [];
   try {
     const base = await axios.get(`${BASEURL}/genres/${genre}/page/${page}`);
-    const $ = cheerio.load(base.data);
+    const $ = load(base.data);
     if (!$(".postbody").html()) {
       throw new Error("Page not found");
     }
@@ -188,7 +188,7 @@ export const seasonList = async (page: number = 1): Promise<Genre[]> => {
   let list: Genre[] = [];
   try {
     const base = await axios.get(`${BASEURL}/season/winter-2023`);
-    const $ = cheerio.load(base.data);
+    const $ = load(base.data);
     if (!$(".postbody").html()) {
       throw new Error("Page not found");
     }
@@ -212,7 +212,7 @@ export const season = async (season: string, page: number = 1): Promise<ListAnim
   let list: Anime[] = [];
   try {
     const base = await axios.get(`${BASEURL}/season/${season}`);
-    const $ = cheerio.load(base.data);
+    const $ = load(base.data);
     if (!$(".postbody").html()) {
       throw new Error("Page not found");
     }
@@ -241,7 +241,7 @@ export const season = async (season: string, page: number = 1): Promise<ListAnim
 export const anime = async (slug: string): Promise<AnimeDetails> => {
   try {
     const base = await axios.get(`${BASEURL}/anime/${slug}`);
-    const $ = cheerio.load(base.data);
+    const $ = load(base.data);
     if (!$(".postbody").html()) {
       throw new Error("Anime not found");
     }
@@ -279,7 +279,7 @@ export const anime = async (slug: string): Promise<AnimeDetails> => {
 export const animeVideoSource = async (slug: string, ep: number): Promise<AnimeVideo> => {
   try {
     const base = await axios.get(`${BASEURL}/nonton-${slug}-episode-${ep}`);
-    const $ = cheerio.load(base.data);
+    const $ = load(base.data);
     if (!$(".postbody").html()) {
       throw new Error("Episode not found");
     }
@@ -287,7 +287,7 @@ export const animeVideoSource = async (slug: string, ep: number): Promise<AnimeV
       .find("iframe")
       .attr("data-src")!;
     const videoSourceBase = await axios.get(embedUrl);
-    const $$ = cheerio.load(videoSourceBase.data);
+    const $$ = load(videoSourceBase.data);
     if (!!$(".postbody .megavid .video-nav .iconx a").html()) {
       let enc = $$("script:not([src])")
         .first()
@@ -310,7 +310,7 @@ export const animeVideoSource = async (slug: string, ep: number): Promise<AnimeV
 
       const waitSrc: Promise<{ quality: string; url: string }>[] = getSrcs.map(async (el, i) => {
         const url = await axios.get(el.file, { maxRedirects: 0 });
-        let $$$ = cheerio.load(url.data);
+        let $$$ = load(url.data);
         let surl = $$$("a").attr("href");
         return {
           quality: el.label === "HD" ? "720p" : el.label === "SD" ? "480p" : "Unknown",

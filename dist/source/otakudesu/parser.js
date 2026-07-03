@@ -5,13 +5,13 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.animeVideoSource = exports.anime = exports.genre = exports.genreList = exports.search = exports.recentRelease = void 0;
 const axios_1 = __importDefault(require("axios"));
-const cheerio_1 = __importDefault(require("cheerio"));
+const { load } = require("cheerio");
 const BASEURL = "https://otakudesu.ltd";
 const recentRelease = async (page = 1) => {
     let list = [];
     try {
         const base = await axios_1.default.get(`${BASEURL}/ongoing-anime/page/${page}`);
-        const $ = cheerio_1.default.load(base.data);
+        const $ = load(base.data);
         let maxPage = ~~$(".venutama .pagination .page-numbers:not(.prev,.next)")
             .last()
             .html();
@@ -42,7 +42,7 @@ const search = async (query, page = 1) => {
     let list = [];
     try {
         const base = await axios_1.default.get(`${BASEURL}/?s=${query}&post_type=anime`);
-        const $ = cheerio_1.default.load(base.data);
+        const $ = load(base.data);
         let maxPage = 1;
         if ($(".venutama .chivsrc li").length < 1) {
             throw new Error("Anime not found, or you may request more than the maximum page");
@@ -76,7 +76,7 @@ const genreList = async (page = 1) => {
     let list = [];
     try {
         const base = await axios_1.default.get(`${BASEURL}/genre-list`);
-        const $ = cheerio_1.default.load(base.data);
+        const $ = load(base.data);
         $(".genres li a").each((i, el) => {
             list.push({
                 slug: $(el).attr("href")?.split("/")[2],
@@ -95,7 +95,7 @@ const genre = async (genre, page = 1) => {
     let list = [];
     try {
         const base = await axios_1.default.get(`${BASEURL}/genres/${genre}/page/${page}`);
-        const $ = cheerio_1.default.load(base.data);
+        const $ = load(base.data);
         let maxPage = ~~$(".venser .pagination .page-numbers:not(.prev,.next)")
             .last()
             .html();
@@ -134,7 +134,7 @@ const anime = async (slug) => {
         const base = await axios_1.default.get(`${BASEURL}/anime/${slug}`, {
             maxRedirects: 0,
         });
-        const $ = cheerio_1.default.load(base.data);
+        const $ = load(base.data);
         if (!base.data) {
             throw new Error("Anime not found");
         }
@@ -174,7 +174,7 @@ const animeVideoSource = async (slug, ep) => {
     try {
         const formattedEp = ("00" + ep).slice(-3);
         const base = await axios_1.default.get(`${BASEURL}/episode/${slug}-episode-${formattedEp}`);
-        const $ = cheerio_1.default.load(base.data);
+        const $ = load(base.data);
         if (!$("#change-server > option").html()) {
             throw new Error("Episode not found");
         }
